@@ -153,7 +153,8 @@
     if (!G) return;
     $('stat-score').textContent = fmt(G.score);
     $('stat-coins').textContent = G.coins;
-    $('stat-stage').textContent = (G.stage + 1) + (G.loop ? ' · loop ' + (G.loop + 1) : '');
+    $('hud-mode-name').textContent = MODES[G.mode].label + (G.mode === 'swift' ? ' ×1.5' : '');
+    $('hud-mode-sub').textContent = 'Stage ' + (G.stage + 1) + ' of 4 · ' + STAGE_NAMES[G.stage] + (G.loop ? ' · loop ' + (G.loop + 1) : '');
     var gapM = Math.max(0, Math.round(G.gap / 24));
     $('stat-gap').textContent = gapM + ' m' + (G.gap < 260 ? ' — close!' : '');
     var pct = Math.max(0, Math.min(100, G.gap / 7));
@@ -163,10 +164,14 @@
   }
 
   /* ---------- flow ---------- */
+  var touchUI = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
   function show(id) {
     $('start').classList.toggle('hidden', id !== 'start');
-    $('play').classList.toggle('hidden', id !== 'play');
-    if (id === 'play') resize();
+    var play = id === 'play';
+    $('hud-mode').classList.toggle('hidden', !play);
+    $('scoreboard').classList.toggle('hidden', !play);
+    $('touch-controls').classList.toggle('hidden', !(play && touchUI));
+    if (play) resize();
   }
   function startRun() {
     G = newRun();
@@ -391,25 +396,57 @@
     }
     ctx.closePath(); ctx.fill();
   }
+  var SKIES = [ /* per stage: factory morning, rooftop afternoon, foundry dusk, launch dawn */
+    ['#8ec9ee', '#c4e4f7', '#f7e3c4'], ['#7db8e8', '#f2d8a8', '#f7c489'],
+    ['#e8a06a', '#f2b183', '#f7d9a8'], ['#6fc3c9', '#bfe8dd', '#f7e3c4']];
+  var SKIES_DK = [
+    ['#10233f', '#274b6d', '#8a5a52'], ['#16283f', '#3d4a63', '#a06a4a'],
+    ['#2c1f26', '#5c3226', '#a85a30'], ['#0e2a33', '#1d4a4d', '#7a6a4a']];
   function draw() {
     var w = canvas.width / dpr, h = canvas.height / dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    /* portrait phones: keep a wide view ahead, scene sits lower, sky fills */
     var scale = h / H, vw = w / scale;
+    if (vw < 560) { scale = w / 560; vw = 560; }
+    var oy = Math.max(0, (h - H * scale) * 0.58);
     viewW = vw;
     var dk = dark();
+    var pal = (dk ? SKIES_DK : SKIES)[G ? G.stage : 0];
     var sky = ctx.createLinearGradient(0, 0, 0, h);
-    if (dk) { sky.addColorStop(0, '#141a33'); sky.addColorStop(0.7, '#2a2a52'); sky.addColorStop(1, '#4a3560'); }
-    else { sky.addColorStop(0, '#8ec9ee'); sky.addColorStop(0.7, '#c4e4f7'); sky.addColorStop(1, '#f7e3c4'); }
+    sky.addColorStop(0, pal[0]); sky.addColorStop(0.7, pal[1]); sky.addColorStop(1, pal[2]);
     ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
     if (!G) return;
-    ctx.save(); ctx.scale(scale, scale);
+    ctx.save(); ctx.translate(0, oy); ctx.scale(scale, scale);
     if (G.shake > 0 && !reduced) ctx.translate((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake);
     var camX = G.px - vw * (vw < 520 ? 0.16 : 0.30);
     /* planet + stars/clouds */
     ctx.fillStyle = dk ? '#f2ead8' : '#fff3b0';
-    ctx.beginPath(); ctx.arc(vw - 110, 74, dk ? 26 : 32, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(vw - 205, 86, dk ? 26 : 32, 0, 7); ctx.fill();
+    if (!dk) { ctx.strokeStyle = 'rgba(232,168,28,.65)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(vw - 205, 86, 52, 13, -0.18, 0, 7); ctx.stroke(); }
+    /* the little green planet Pip is aiming for, far left */
+    ctx.fillStyle = '#3fae8a'; ctx.beginPath(); ctx.arc(150, 132, 21, 0, 7); ctx.fill();
+    ctx.fillStyle = '#2e7fd9'; ctx.beginPath(); ctx.ellipse(142, 126, 11, 7, 0.4, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,209,102,.8)'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(150, 132, 34, 9, -0.16, 0, 7); ctx.stroke();
+    if (!dk) { /* birds */
+      ctx.strokeStyle = 'rgba(34,48,74,.55)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      for (var bd = 0; bd < 4; bd++) {
+        var bx2 = ((bd * 290 - camX * 0.25) % (vw + 160) + vw + 160) % (vw + 160) - 80;
+        var by2 = 96 + (bd % 3) * 30, flap = reduced ? 0 : Math.sin(G.time * 6 + bd * 2) * 3;
+        ctx.beginPath(); ctx.moveTo(bx2 - 9, by2 + flap); ctx.quadraticCurveTo(bx2 - 3, by2 - 4, bx2, by2);
+        ctx.quadraticCurveTo(bx2 + 3, by2 - 4, bx2 + 9, by2 + flap); ctx.stroke();
+      }
+    }
     if (dk) { ctx.fillStyle = '#ffffff'; for (var i = 0; i < 40; i++) { var sx = ((i * 173 - camX * 0.1) % (vw + 40) + vw + 40) % (vw + 40); ctx.globalAlpha = 0.35 + (i % 5) * 0.13; ctx.fillRect(sx, (i * 67) % 240 + 12, 2.4, 2.4); } ctx.globalAlpha = 1; }
     else { ctx.fillStyle = 'rgba(255,255,255,.85)'; for (var c = 0; c < 5; c++) { var cxp = ((c * 340 - camX * 0.18) % (vw + 260) + vw + 260) % (vw + 260) - 130; ctx.beginPath(); ctx.ellipse(cxp, 62 + (c % 3) * 34, 52, 15, 0, 0, 7); ctx.ellipse(cxp + 34, 54 + (c % 3) * 34, 36, 13, 0, 0, 7); ctx.fill(); } }
+    /* rolling hills behind the factories */
+    ctx.fillStyle = dk ? '#22382e' : '#8fb573';
+    ctx.beginPath(); ctx.moveTo(-20, GY);
+    for (var hx = -20; hx <= vw + 40; hx += 40) {
+      var hy = GY - 58 - Math.sin((hx + camX * 0.22) * 0.008) * 34 - Math.sin((hx + camX * 0.22) * 0.021) * 12;
+      ctx.lineTo(hx, hy);
+    }
+    ctx.lineTo(vw + 40, GY); ctx.closePath(); ctx.fill();
     /* factory skyline parallax */
     ctx.fillStyle = dk ? '#232744' : '#7d93b5';
     var off = -(camX * 0.35 % 460);
@@ -426,6 +463,10 @@
     }
     ctx.translate(-camX, 0);
     var st = G.stages[G.stage], i2, s;
+    /* chasm shadow below ground level (pits stay dark, dirt extends down) */
+    var bottomY = (h - oy) / scale + 40;
+    ctx.fillStyle = dk ? '#1c1712' : '#4a3a2c';
+    ctx.fillRect(camX - 60, GY, vw + 120, bottomY - GY);
     /* gate */
     var gx = st.len + 30;
     if (gx > camX - 160 && gx < camX + vw + 160) {
@@ -439,10 +480,23 @@
       s = st.solids[i2];
       if (s.x + s.w < camX - 40 || s.x > camX + vw + 40) continue;
       if (s.kind === 'ground') {
-        ctx.fillStyle = dk ? '#3c4a3a' : '#5d7a4a'; ctx.fillRect(s.x, s.y, s.w, s.h);
+        ctx.fillStyle = dk ? '#3c4a3a' : '#5d7a4a'; ctx.fillRect(s.x, s.y, s.w, bottomY - s.y);
+        ctx.fillStyle = dk ? '#2e3a2c' : '#4a633c'; ctx.fillRect(s.x, s.y + 52, s.w, bottomY - s.y - 52);
         ctx.fillStyle = dk ? '#55704e' : '#7ba05e'; ctx.fillRect(s.x, s.y, s.w, 12);
         ctx.fillStyle = 'rgba(0,0,0,.18)';
         for (var gx2 = Math.floor(s.x / 46) * 46; gx2 < s.x + s.w; gx2 += 46) ctx.fillRect(gx2 + 8, s.y + 34 + ((gx2 / 46) % 3) * 16, 18, 5);
+        /* grass tufts + tiny flowers along the lip */
+        for (var tx2 = Math.floor(s.x / 58) * 58; tx2 < s.x + s.w; tx2 += 58) {
+          var seed = Math.abs(Math.sin(tx2 * 12.9898) * 43758.5453) % 1;
+          if (seed < 0.35) continue;
+          ctx.strokeStyle = dk ? '#6a8a5e' : '#4a7a3c'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(tx2, s.y + 2); ctx.lineTo(tx2 - 4, s.y - 9);
+          ctx.moveTo(tx2 + 5, s.y + 2); ctx.lineTo(tx2 + 6, s.y - 11);
+          ctx.moveTo(tx2 + 10, s.y + 2); ctx.lineTo(tx2 + 15, s.y - 8);
+          ctx.stroke();
+          if (seed > 0.82) { ctx.fillStyle = '#ff8fab'; ctx.beginPath(); ctx.arc(tx2 + 6, s.y - 13, 3.4, 0, 7); ctx.fill(); }
+        }
       } else if (s.kind === 'plat') {
         ctx.fillStyle = '#42506b'; ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 5); ctx.fill();
         ctx.save(); ctx.beginPath(); ctx.roundRect(s.x, s.y, s.w, s.h, 5); ctx.clip();
@@ -511,7 +565,7 @@
     ctx.restore();
     /* off-screen missile warning arrow */
     if (G.state === 'run' && G.mx + 58 < camX + 6) {
-      var ay = Math.max(50, Math.min(H - 90, G.my + 10)) * scale;
+      var ay = oy + Math.max(50, Math.min(H - 90, G.my + 10)) * scale;
       ctx.fillStyle = '#e5484d';
       ctx.beginPath(); ctx.moveTo(8, ay); ctx.lineTo(34, ay - 15); ctx.lineTo(34, ay + 15); ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.font = '900 17px system-ui, sans-serif'; ctx.textAlign = 'center';
@@ -608,6 +662,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.code === 'KeyM') { muted = !muted; store.set('muted', muted); syncSound(); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.code === 'Escape' && fsElement()) return; /* Esc exits fullscreen, no pause */
       if (G && G.state === 'run') { e.preventDefault(); pause(); }
       else if (G && G.state === 'pause') { e.preventDefault(); resume(); }
       return;
@@ -618,9 +673,52 @@
     }
   });
   document.addEventListener('keyup', function (e) { if (JUMP_KEYS[e.code]) release(); });
-  canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); canvas.setPointerCapture(e.pointerId); press(); });
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') { touchUI = true; if (G) $('touch-controls').classList.remove('hidden'); }
+    e.preventDefault(); canvas.setPointerCapture(e.pointerId); press();
+  });
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
+  /* ghost JUMP: hold for a higher leap, same as tapping anywhere */
+  var btnJump = $('btn-jump');
+  btnJump.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    btnJump.setPointerCapture(e.pointerId);
+    btnJump.classList.add('on'); press();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) {
+    btnJump.addEventListener(ev, function (e) { e.preventDefault(); btnJump.classList.remove('on'); release(); });
+  });
+  btnJump.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+    btnFs.blur();
+  });
+  ['btn-pause', 'btn-sound', 'btn-fullscreen'].forEach(function (id) {
+    $(id).addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  });
   document.addEventListener('visibilitychange', function () { if (document.hidden && G && G.state === 'run') pause(); });
   window.addEventListener('resize', resize);
 

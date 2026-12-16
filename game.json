@@ -1,1 +1,75 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"Escape from Earth is an auto-runner with one button. Pip, a small robot with a coral scarf, has had enough of a planet covered in factories and is making a break for the launch field — but a homing missile is on his tail. Pip runs on his own: your only job is to time his jumps.\n\nHold to jump higher, release for a short hop, and follow the arcs of star-stamped coins: they trace the perfect jump. Four hand-built stages — Factory Yard, Rooftops, The Foundry and the Launch Field — mix tall walls you must climb via platforms, spike strips, and pits. Feathers grant a mid-air second jump and shield stars absorb one hit. Reach the checkered gate to blow up the missile and earn a bonus based on how far behind it was; then the next stage starts, and after the fourth the loop restarts faster.\n\nThree modes: Gentle starts with a shield and a slower missile, Classic is the standard chase, and Swift runs faster for 1.5× points. Your five best runs are saved on this device.","author":"PewPlay","category":"Arcade","controls":[{"action":"Jump — hold for a higher jump","input":"↑ / W / Space (hold)"},{"action":"Jump — hold for a higher jump","input":"Click / Tap (hold)"},{"action":"Pause","input":"Esc / P"},{"action":"Sound on or off","input":"M"}],"cover":"cover.png","description":"Help Pip the little robot outrun a homing missile across four stages of walls, platforms and spike strips in this free browser runner.","faq":[{"answer":"Yes. Escape from Earth is completely free and runs in your browser with no download or sign-up.","question":"Is Escape from Earth free to play?"},{"answer":"Yes. Tap and hold anywhere on the game to jump. The game is wide, so it plays best with the device turned sideways.","question":"Can I play Escape from Earth on a phone or tablet?"},{"answer":"Yes. Your five best runs, plus a best score for each mode, are saved in your browser on this device.","question":"Are my high scores saved?"},{"answer":"Yes. Coins carry a stamped star, spike strips are pale-tipped triangles, feathers and shield stars have distinct shapes, and the missile gap is a labeled bar with a danger tick — color is never the only signal.","question":"I am colorblind. Can I still play?"}],"howToPlay":"Pip runs to the right automatically while a missile chases him. Press and hold the Up arrow, Space, click or tap to jump higher; release early for a short hop. Use platforms to climb tall walls, follow the coin arcs, and grab feathers for a mid-air jump and shield stars for one save. Reach the checkered gate to destroy the missile; getting caught, landing on spikes or falling into a pit ends the run.","orientation":"landscape","playMode":"SinglePlayer","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["runner","platformer","jump","robot","colorblind friendly"],"tips":["Follow the coin arcs: they show where a jump should start and land.","Tall walls cannot be cleared from the ground — hop onto the striped platform first, then leap from there.","Release the jump early for short hops between platforms; it keeps Pip low and fast.","Never stall against a wall: the missile gap bar at the top shows exactly how close it is.","Save a feather jump for the long pits on the Rooftops — and a shield star can absorb even the missile itself."],"title":"Escape from Earth"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "Escape from Earth is an auto-runner with one button. Pip, a small robot with a coral scarf, has had enough of a planet covered in factories and is making a break for the launch field — but a homing missile is on his tail. Pip runs on his own: your only job is to time his jumps.\n\nHold to jump higher, release for a short hop, and follow the arcs of star-stamped coins: they trace the perfect jump. Four hand-built stages — Factory Yard, Rooftops, The Foundry and the Launch Field — mix tall walls you must climb via platforms, spike strips, and pits. Feathers grant a mid-air second jump and shield stars absorb one hit. Reach the checkered gate to blow up the missile and earn a bonus based on how far behind it was; then the next stage starts, and after the fourth the loop restarts faster.\n\nThree modes: Gentle starts with a shield and a slower missile, Classic is the standard chase, and Swift runs faster for 1.5× points. Your five best runs are saved on this device.",
+  "author": "PewPlay",
+  "category": "Arcade",
+  "controls": [
+    {
+      "input": "↑ / W / Space (hold)",
+      "action": "Jump — hold for a higher jump"
+    },
+    {
+      "input": "Click / Tap anywhere (hold)",
+      "action": "Jump — hold for a higher jump"
+    },
+    {
+      "input": "JUMP button (touch, hold)",
+      "action": "Jump — hold for a higher jump"
+    },
+    {
+      "input": "Red button top-right",
+      "action": "Enter or exit fullscreen"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause (Esc exits fullscreen first)"
+    },
+    {
+      "input": "M",
+      "action": "Sound on or off"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "Help Pip the little robot outrun a homing missile across four stages of walls, platforms and spike strips in this free browser runner.",
+  "faq": [
+    {
+      "answer": "Yes. Escape from Earth is completely free and runs in your browser with no download or sign-up.",
+      "question": "Is Escape from Earth free to play?"
+    },
+    {
+      "answer": "Yes. Tap and hold anywhere on the game, or hold the ghost JUMP button, to jump higher. It plays in portrait too, but the wide stages are easiest with the device turned sideways; the red button top-right is fullscreen.",
+      "question": "Can I play Escape from Earth on a phone or tablet?"
+    },
+    {
+      "answer": "Yes. Your five best runs, plus a best score for each mode, are saved in your browser on this device.",
+      "question": "Are my high scores saved?"
+    },
+    {
+      "answer": "Yes. Coins carry a stamped star, spike strips are pale-tipped triangles, feathers and shield stars have distinct shapes, and the missile gap is a labeled bar under the score with a danger tick — color is never the only signal.",
+      "question": "I am colorblind. Can I still play?"
+    }
+  ],
+  "howToPlay": "Pip runs to the right automatically while a missile chases him. Press and hold the Up arrow, Space, click, tap anywhere or hold the ghost JUMP button on touch to jump higher; release early for a short hop. Use platforms to climb tall walls, follow the coin arcs, and grab feathers for a mid-air jump and shield stars for one save. The missile-gap bar under the big score shows how close the missile is. Reach the checkered gate to destroy the missile; getting caught, landing on spikes or falling into a pit ends the run.",
+  "orientation": "any",
+  "playMode": "SinglePlayer",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "runner",
+    "platformer",
+    "jump",
+    "robot",
+    "colorblind friendly"
+  ],
+  "tips": [
+    "Follow the coin arcs: they show where a jump should start and land.",
+    "Tall walls cannot be cleared from the ground — hop onto the striped platform first, then leap from there.",
+    "Release the jump early for short hops between platforms; it keeps Pip low and fast.",
+    "Never stall against a wall: the missile gap bar at the top shows exactly how close it is.",
+    "Save a feather jump for the long pits on the Rooftops — and a shield star can absorb even the missile itself."
+  ],
+  "title": "Escape from Earth"
+}
