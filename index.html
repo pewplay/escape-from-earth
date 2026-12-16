@@ -3,42 +3,55 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0a0a0f">
+  <meta name="theme-color" content="#f7e3c4">
   <title>Escape from Earth</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Escape from Earth play area">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Coins</span><span id="stat-coins" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Stage</span><span id="stat-stage" class="stat-value">1</span></div>
-        <div class="stat grow">
-          <span class="stat-label">Missile gap <span id="stat-gap">—</span></span>
-          <div id="gapbar" role="meter" aria-label="Missile gap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="gapbar-fill"></div><div id="gapbar-danger"></div></div>
-        </div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
+    <canvas id="game" role="img" aria-label="Side view runner. Pip the little robot runs on his own while a missile chases him; jump over walls, spikes and pits, follow the coin arcs and reach the checkered gate to blow up the missile."></canvas>
+    <div id="banner" aria-hidden="true"></div>
+    <p id="live" class="sr-only" aria-live="polite"></p>
 
-      <div id="stage">
-        <canvas id="game" role="img" aria-label="Side view runner. Pip the little robot runs on his own while a missile chases him; jump over walls, spikes and pits, follow the coin arcs and reach the checkered gate to blow up the missile."></canvas>
-        <div id="banner" aria-hidden="true"></div>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Classic</div>
+      <div class="mode-sub" id="hud-mode-sub">Stage 1 of 4 · Factory Yard</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-row">
+        <div class="sb-main">
+          <div class="sb-label">Score</div>
+          <div class="sb-score" id="stat-score">0</div>
+        </div>
+        <div class="sb-side">
+          <div class="sb-label">Coins</div>
+          <div class="sb-side-n"><span class="coin-dot" aria-hidden="true">★</span> <span id="stat-coins">0</span></div>
+        </div>
       </div>
+      <div class="sb-gap">
+        <div class="sb-gap-label">Missile gap <span id="stat-gap">—</span></div>
+        <div id="gapbar" role="meter" aria-label="Missile gap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div id="gapbar-fill"></div><div id="gapbar-danger"></div></div>
+      </div>
+    </div>
 
-      <p id="hint">Pip runs on his own — <strong>hold</strong> <strong>↑ / Space / tap</strong> for a higher jump, release for a short hop. Follow the <strong>coin arcs</strong>, grab <strong>feathers</strong> for a mid-air jump and <strong>shield stars</strong> for one save. Never stall against a wall: the missile is right behind you.</p>
-      <p id="live" class="sr-only" aria-live="polite"></p>
-    </section>
+    <div id="touch-controls" class="hidden" aria-hidden="true">
+      <button id="btn-jump" class="tc-btn jump" type="button" tabindex="-1">JUMP</button>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
@@ -46,14 +59,14 @@
           <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1b2a4a"/><circle cx="38" cy="14" r="7" fill="#3fae8a"/><path d="M33 11c3-2 8-1 10 2-3 2-8 1-10-2z" fill="#2e7fd9"/><path d="M6 44h40" stroke="#8a5a33" stroke-width="5" stroke-linecap="round"/><g transform="translate(30,34)"><rect x="-7" y="-12" width="14" height="15" rx="4" fill="#2e9fd9"/><circle cx="2" cy="-6" r="2.4" fill="#fff"/><path d="M-7 -9l-9 3 8 3z" fill="#e5484d"/><path d="M-3 3l-4 7M4 3l5 6" stroke="#1b2a4a" stroke-width="3.4" stroke-linecap="round"/></g><g transform="translate(11,26) rotate(-8)"><path d="M-6 0l10-3.4L8 0l-4 3.4z" fill="#c9d2e0"/><path d="M-6 0l-4-4M-6 0l-4 4" stroke="#e5484d" stroke-width="3" stroke-linecap="round"/><path d="M-10 0h-5" stroke="#f5a623" stroke-width="3" stroke-linecap="round"/></g></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Escape from Earth</h1>
-            <p class="pp-start-lead">Pip, a little robot with a coral scarf, just wants to leave a planet of factories behind — but a homing missile has other plans. He runs on his own; you only time his jumps.</p>
+            <p class="pp-start-lead">Pip, a little robot with a coral scarf, just wants to leave a planet of factories behind — but a homing missile has other plans. He runs on his own; you only time his jumps — hold ↑ / Space, click, tap anywhere or hold the ghost JUMP button on touch for a higher leap, release for a short hop. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#8ec9ee"/><circle cx="428" cy="30" r="19" fill="#3fae8a"/><path d="M414 24c9-6 22-4 28 4-8 5-21 3-28-4z" fill="#2e7fd9"/><path d="M0 108h480v42H0z" fill="#5d7a4a"/><path d="M0 108h480" stroke="#3f5a32" stroke-width="5"/><g fill="#42506b"><rect x="18" y="58" width="34" height="50"/><rect x="58" y="42" width="14" height="66"/><rect x="392" y="52" width="30" height="56"/><rect x="428" y="38" width="12" height="70"/></g><g fill="#e8eef7" opacity=".8"><circle cx="65" cy="32" r="8"/><circle cx="78" cy="24" r="10"/><circle cx="434" cy="28" r="8"/></g><rect x="300" y="62" width="20" height="46" fill="#8a4a3a"/><path d="M300 74h20M300 88h20M310 62v12M306 74v14M314 88v20" stroke="#6e382c" stroke-width="2.4"/><rect x="196" y="76" width="86" height="12" rx="3" fill="#42506b"/><path d="M196 82h86" stroke="#ffd166" stroke-width="3" stroke-dasharray="10 8"/><g fill="#ffd166" stroke="#c98a12" stroke-width="1.6"><circle cx="150" cy="86" r="8"/><circle cx="178" cy="66" r="8"/><circle cx="208" cy="54" r="8"/><circle cx="240" cy="54" r="8"/><circle cx="268" cy="66" r="8"/></g><g fill="#c98a12"><path d="M150 81l1.6 3.4 3.4 1.6-3.4 1.6L150 91l-1.6-3.4L145 86l3.4-1.6z"/><path d="M208 49l1.6 3.4 3.4 1.6-3.4 1.6L208 59l-1.6-3.4L203 54l3.4-1.6z"/><path d="M268 61l1.6 3.4 3.4 1.6-3.4 1.6L268 71l-1.6-3.4L263 66l3.4-1.6z"/></g><g transform="translate(128,84)"><path d="M-8 -14l-22 6 20 7z" fill="#e5484d"/><rect x="-11" y="-20" width="23" height="25" rx="7" fill="#2e9fd9"/><rect x="-11" y="-20" width="23" height="8" rx="4" fill="#1b6ea8"/><circle cx="4" cy="-8" r="3.6" fill="#fff"/><circle cx="5" cy="-8" r="1.7" fill="#1b2a4a"/><path d="M-4 5l-7 12M7 5l9 10" stroke="#1b2a4a" stroke-width="5" stroke-linecap="round"/><path d="M10 -12l12-6" stroke="#2e9fd9" stroke-width="5" stroke-linecap="round"/></g><g transform="translate(56,66) rotate(-6)"><path d="M-26 0l34-9 14 9-14 9z" fill="#c9d2e0"/><path d="M8 -9l14 9-14 9z" fill="#e5484d"/><path d="M-26 0l-12-11M-26 0l-12 11" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/><path d="M-38 0h-18" stroke="#f5a623" stroke-width="6" stroke-linecap="round"/><circle cx="-6" cy="0" r="4" fill="#1b2a4a"/></g></svg>
             <h2 class="pp-mode-title">Outrun the missile</h2>
-            <p class="pp-mode-text">Four stages of walls, platforms, spike strips and pits, then the loop restarts faster. Reach the <strong>checkered gate</strong> to blow up the missile for a bonus. <strong>Gentle</strong> starts with a shield and a slower missile; <strong>Swift</strong> runs faster and scores <strong>×1.5</strong>.</p>
+            <p class="pp-mode-text">Four stages of walls, platforms, spike strips and pits, then the loop restarts faster. Reach the <strong>checkered gate</strong> to blow up the missile for a bonus. <strong>Gentle</strong> starts with a shield and a slower missile; <strong>Swift</strong> runs faster and scores <strong>×1.5</strong>. Follow the coin arcs, grab feathers for a mid-air jump and shield stars for one save, and watch the missile-gap bar under the score.</p>
             <div class="pp-seg" role="group" aria-label="Mode">
               <button type="button" data-mode="gentle">Gentle</button>
               <button type="button" data-mode="classic">Classic</button>
@@ -83,6 +96,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
