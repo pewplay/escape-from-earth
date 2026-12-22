@@ -30,14 +30,23 @@
     }
   ],
   "cover": "cover.png",
-  "description": "Help Pip the little robot outrun a homing missile across four stages of walls, platforms and spike strips in this free browser runner.",
+  "seoTitle": "Escape from Earth: Robot Runner Game Online",
+  "description": "Escape from Earth is a free browser runner: help Pip the robot outrun a homing missile across four stages of walls, pits and spikes.",
   "faq": [
+    {
+      "question": "How do you play Escape from Earth?",
+      "answer": "Time your jumps while Pip runs on his own. Hold for height, tap briefly for short hops, avoid spikes and pits, and reach each gate before the missile catches you."
+    },
+    {
+      "question": "How many stages are in Escape from Earth?",
+      "answer": "There are four hand-built stages: Factory Yard, Rooftops, The Foundry and the Launch Field. After the fourth, the loop starts again at a faster pace."
+    },
     {
       "answer": "Yes. Escape from Earth is completely free and runs in your browser with no download or sign-up.",
       "question": "Is Escape from Earth free to play?"
     },
     {
-      "answer": "Yes. Tap and hold anywhere on the game, or hold the ghost JUMP button, to jump higher. It plays in portrait too, but the wide stages are easiest with the device turned sideways; the red button top-right is fullscreen.",
+      "answer": "Yes. Tap and hold anywhere on the game, or hold the ghost JUMP button, to jump higher. It plays in portrait too, but the wide stages are easiest with the device turned sideways.",
       "question": "Can I play Escape from Earth on a phone or tablet?"
     },
     {
@@ -49,7 +58,7 @@
       "question": "I am colorblind. Can I still play?"
     }
   ],
-  "howToPlay": "Pip runs to the right automatically while a missile chases him. Press and hold the Up arrow, Space, click, tap anywhere or hold the ghost JUMP button on touch to jump higher; release early for a short hop. Use platforms to climb tall walls, follow the coin arcs, and grab feathers for a mid-air jump and shield stars for one save. The missile-gap bar under the big score shows how close the missile is. Reach the checkered gate to destroy the missile; getting caught, landing on spikes or falling into a pit ends the run.",
+  "howToPlay": "In Escape from Earth, you help Pip the robot outrun a homing missile and reach the launch gate. Pip runs automatically, so you only time the jumps. Hold Space, the Up arrow, a click or a tap to jump higher, or release early for a short hop. Climb tall walls using platforms and follow the coin arcs. Feathers give a mid-air second jump, and shield stars absorb one hit.\n\nReaching the checkered gate destroys the missile and earns a bonus based on how far behind it was. Getting caught, landing on spikes or falling into a pit ends the run. There are four stages, then the loop restarts faster. Gentle starts with a shield and a slower missile, Classic is standard, and Swift runs faster for 1.5× points.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
